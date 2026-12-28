@@ -1,5 +1,6 @@
 package app.snapvault.work
 
+import androidx.core.net.toUri
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -54,7 +55,7 @@ object Actions {
         }
     }
 
-    fun map(query: String) = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(query)}"))
+    fun map(query: String) = Intent(Intent.ACTION_VIEW, "geo:0,0?q=${Uri.encode(query)}".toUri())
 
     /** The details as short lines, and the whole text when there are none. */
     fun words(shot: Shot, text: String): String =

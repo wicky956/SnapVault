@@ -64,7 +64,7 @@ import app.snapvault.data.Folder
 import app.snapvault.data.ScanState
 import app.snapvault.data.Shot
 import java.time.format.TextStyle
-import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 /** What the library can ask for. */
 class LibraryActions(
@@ -190,7 +190,7 @@ private fun ComingUp(vault: Vault, onOpen: (Long) -> Unit) = Column(verticalArra
                 Row(Modifier.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     val date = shot.date!!
                     Column(Modifier.background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()), style = MaterialTheme.typography.labelMedium)
+                        Text(date.month.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale), style = MaterialTheme.typography.labelMedium)
                         Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f)) {
