@@ -1,0 +1,6 @@
+{
+  "name": "SnapVault — AI Screenshot Intelligence & Organizer",
+  "description": "Automatically understand screenshots, extract places, prices, events, flights, tasks, and receipts, search with natural language, and turn saves into one-tap actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

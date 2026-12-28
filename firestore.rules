@@ -1,0 +1,296 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // Entity Validation Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'plan', 'billingCycle',
+          'aiAnalysesUsed', 'plainWordSearchesUsed', 'rewardedAdsToday', 'bonusAnalyses',
+          'cloudBackupEnabled', 'redactCards', 'redactOtps', 'redactPasswords',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'plan', 'billingCycle', 'trialEndsAt',
+          'aiAnalysesUsed', 'plainWordSearchesUsed', 'rewardedAdsToday', 'bonusAnalyses',
+          'cloudBackupEnabled', 'redactCards', 'redactOtps', 'redactPasswords',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid == userId
+        && data.email is string && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.plan in ['free', 'pro']
+        && data.billingCycle in ['monthly', 'annual']
+        && (!('trialEndsAt' in data) || (data.trialEndsAt is string && data.trialEndsAt.size() <= 40))
+        && data.aiAnalysesUsed is int && data.aiAnalysesUsed >= 0 && data.aiAnalysesUsed <= 100000
+        && data.plainWordSearchesUsed is int && data.plainWordSearchesUsed >= 0 && data.plainWordSearchesUsed <= 100000
+        && data.rewardedAdsToday is int && data.rewardedAdsToday >= 0 && data.rewardedAdsToday <= 2
+        && data.bonusAnalyses is int && data.bonusAnalyses >= 0 && data.bonusAnalyses <= 1000
+        && data.cloudBackupEnabled is bool
+        && data.redactCards is bool
+        && data.redactOtps is bool
+        && data.redactPasswords is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Validation Blueprint: ScreenshotItem
+    function isValidScreenshotItem(data, userId, screenshotId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'category', 'ocrText',
+          'redactedCount', 'redactedTypes', 'aiAnalyzed', 'confidence', 'lowConfidenceFields',
+          'fields', 'folderIds', 'visualHash', 'sharpnessScore', 'fileSizeKb',
+          'width', 'height', 'templateKey', 'sourceLabel', 'isTrashed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'category', 'ocrText',
+          'redactedCount', 'redactedTypes', 'aiAnalyzed', 'confidence', 'lowConfidenceFields',
+          'fields', 'folderIds', 'visualHash', 'sharpnessScore', 'fileSizeKb',
+          'width', 'height', 'templateKey', 'sourceLabel', 'isTrashed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == screenshotId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category in ['Place', 'Product', 'Event', 'Flight', 'Task', 'Receipt', 'Other']
+        && data.ocrText is string && data.ocrText.size() <= 8000
+        && data.redactedCount is int && data.redactedCount >= 0 && data.redactedCount <= 500
+        && isValidStringList(data.redactedTypes, 6)
+        && data.aiAnalyzed is bool
+        && data.confidence in ['high', 'medium', 'low']
+        && isValidStringList(data.lowConfidenceFields, 10)
+        && data.fields is map && data.fields.size() <= 20
+        && isValidStringList(data.folderIds, 10)
+        && data.visualHash is string && data.visualHash.size() >= 8 && data.visualHash.size() <= 128
+        && data.sharpnessScore is number && data.sharpnessScore >= 0 && data.sharpnessScore <= 100
+        && data.fileSizeKb is number && data.fileSizeKb >= 0 && data.fileSizeKb <= 50000
+        && data.width is int && data.width >= 1 && data.width <= 16000
+        && data.height is int && data.height >= 1 && data.height <= 16000
+        && data.templateKey is string && data.templateKey.size() <= 64
+        && data.sourceLabel is string && data.sourceLabel.size() <= 80
+        && data.isTrashed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Validation Blueprint: FolderItem
+    function isValidFolderItem(data, userId, folderId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'kind', 'isSystem', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'kind', 'isSystem', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == folderId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.kind in ['manual', 'smart']
+        && data.isSystem is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Validation Blueprint: ReminderItem
+    function isValidReminderItem(data, userId, reminderId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'screenshotId', 'title', 'dueAt', 'completed', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'screenshotId', 'title', 'dueAt', 'completed', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == reminderId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.screenshotId is string && data.screenshotId.size() <= 128 && data.screenshotId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.dueAt is string && data.dueAt.size() >= 1 && data.dueAt.size() <= 40
+        && data.completed is bool
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update plan, trial, or billing cycle
+          incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'billingCycle', 'trialEndsAt', 'cloudBackupEnabled', 'updatedAt'])
+          // Action: Update usage counters or rewarded ad unlocks
+          || incoming().diff(existing()).affectedKeys().hasOnly(['aiAnalysesUsed', 'plainWordSearchesUsed', 'rewardedAdsToday', 'bonusAnalyses', 'updatedAt'])
+          // Action: Update privacy redaction and sync preferences
+          || incoming().diff(existing()).affectedKeys().hasOnly(['cloudBackupEnabled', 'redactCards', 'redactOtps', 'redactPasswords', 'displayName', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      // Subcollection: /users/{userId}/screenshots/{screenshotId}
+      match /screenshots/{screenshotId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(screenshotId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(screenshotId)
+          && isOwner(userId)
+          && isValidScreenshotItem(incoming(), userId, screenshotId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(screenshotId)
+          && isOwner(userId)
+          && isValidScreenshotItem(incoming(), userId, screenshotId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit details, category, OCR, or confirm low-confidence fields
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'fields', 'ocrText', 'confidence', 'lowConfidenceFields', 'aiAnalyzed', 'updatedAt'])
+            // Action: Assign or update folders
+            || incoming().diff(existing()).affectedKeys().hasOnly(['folderIds', 'updatedAt'])
+            // Action: Move to trash or restore
+            || incoming().diff(existing()).affectedKeys().hasOnly(['isTrashed', 'updatedAt'])
+          )
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(screenshotId)
+          && isOwner(userId)
+          && parentUserExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/folders/{folderId}
+      match /folders/{folderId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(folderId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(folderId)
+          && isOwner(userId)
+          && isValidFolderItem(incoming(), userId, folderId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(folderId)
+          && isOwner(userId)
+          && isValidFolderItem(incoming(), userId, folderId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'kind', 'updatedAt'])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(folderId)
+          && isOwner(userId)
+          && existing().isSystem == false
+          && parentUserExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/reminders/{reminderId}
+      match /reminders/{reminderId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminderItem(incoming(), userId, reminderId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminderItem(incoming(), userId, reminderId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle completion
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            // Action: Edit reminder title, schedule, or notes
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dueAt', 'notes', 'completed', 'updatedAt'])
+          )
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && parentUserExists(userId);
+      }
+    }
+  }
+}

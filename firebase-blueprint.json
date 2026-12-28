@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, plan quota counters, and privacy redaction preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro"]
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": ["monthly", "annual"]
+        },
+        "trialEndsAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "aiAnalysesUsed": {
+          "type": "integer"
+        },
+        "plainWordSearchesUsed": {
+          "type": "integer"
+        },
+        "rewardedAdsToday": {
+          "type": "integer"
+        },
+        "bonusAnalyses": {
+          "type": "integer"
+        },
+        "cloudBackupEnabled": {
+          "type": "boolean"
+        },
+        "redactCards": {
+          "type": "boolean"
+        },
+        "redactOtps": {
+          "type": "boolean"
+        },
+        "redactPasswords": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "plan",
+        "billingCycle",
+        "aiAnalysesUsed",
+        "plainWordSearchesUsed",
+        "rewardedAdsToday",
+        "bonusAnalyses",
+        "cloudBackupEnabled",
+        "redactCards",
+        "redactOtps",
+        "redactPasswords",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScreenshotItem": {
+      "title": "ScreenshotItem",
+      "description": "Structured metadata, OCR text, extracted entity fields, and visual fingerprint for a saved screenshot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Place", "Product", "Event", "Flight", "Task", "Receipt", "Other"]
+        },
+        "ocrText": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "redactedCount": {
+          "type": "integer"
+        },
+        "redactedTypes": {
+          "type": "array",
+          "description": "Bounded list (max 6) of redacted sensitive categories."
+        },
+        "aiAnalyzed": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "lowConfidenceFields": {
+          "type": "array",
+          "description": "Bounded list (max 10) of field keys requiring user confirmation."
+        },
+        "fields": {
+          "type": "object",
+          "description": "Extracted structured fields map."
+        },
+        "folderIds": {
+          "type": "array",
+          "description": "Bounded list (max 10) of folder IDs."
+        },
+        "visualHash": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "sharpnessScore": {
+          "type": "number"
+        },
+        "fileSizeKb": {
+          "type": "number"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "templateKey": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sourceLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "isTrashed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "category",
+        "ocrText",
+        "redactedCount",
+        "redactedTypes",
+        "aiAnalyzed",
+        "confidence",
+        "lowConfidenceFields",
+        "fields",
+        "folderIds",
+        "visualHash",
+        "sharpnessScore",
+        "fileSizeKb",
+        "width",
+        "height",
+        "templateKey",
+        "sourceLabel",
+        "isTrashed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FolderItem": {
+      "title": "FolderItem",
+      "description": "Manual folder or smart collection owned by the user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["manual", "smart"]
+        },
+        "isSystem": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "kind", "isSystem", "createdAt", "updatedAt"]
+    },
+    "ReminderItem": {
+      "title": "ReminderItem",
+      "description": "Actionable reminder converted from a screenshot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "screenshotId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "dueAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "screenshotId", "title", "dueAt", "completed", "notes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user settings, plan tier, and usage counters."
+    },
+    "/users/{userId}/screenshots/{screenshotId}": {
+      "schema": { "$ref": "#/entities/ScreenshotItem" },
+      "description": "User-owned analyzed screenshots and structured metadata."
+    },
+    "/users/{userId}/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/FolderItem" },
+      "description": "User-owned manual folders and smart collections."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "User-owned reminders converted from screenshots."
+    }
+  }
+}
