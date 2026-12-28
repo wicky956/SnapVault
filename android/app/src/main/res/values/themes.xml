@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.SnapVault" parent="android:Theme.Material.Light.NoActionBar" />
+    <color name="brand">#0B5A3C</color>
+</resources>

@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Snip: a little screenshot with a face, between the corners of a crop tool. -->
+    <path android:fillColor="#FFD84D" android:pathData="M44,37h20a5,5 0 0 1 5,5v24a5,5 0 0 1 -5,5h-20a5,5 0 0 1 -5,-5v-24a5,5 0 0 1 5,-5z" />
+    <path android:fillColor="#10231B" android:pathData="M46.500,50a2,2.800 0 1 0 4,0a2,2.800 0 1 0 -4,0zM57.500,50a2,2.800 0 1 0 4,0a2,2.800 0 1 0 -4,0z" />
+    <path android:strokeColor="#10231B" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M49.500,58.500c2.500,3 6.500,3 9,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,38v-8h8M69,30h8v8M77,70v8h-8M39,78h-8v-8" />
+</vector>
